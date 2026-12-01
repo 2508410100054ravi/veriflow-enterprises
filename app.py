@@ -1,28 +1,32 @@
-import streamlit as st
 import base64
+import streamlit as st
 
 st.set_page_config(
     page_title="VeriFlow Enterprises",
     page_icon="🌐",
     layout="wide",
-    initial_sidebar_state="expanded"
+    initial_sidebar_state="expanded",
 )
 
-# Image load karke valid src return karne ka function
-def get_image_src(bin_file, fallback_url):
-    try:
-        with open(bin_file, 'rb') as f:
-            data = base64.b64encode(f.read()).decode()
-        return f"data:image/png;base64,{data}"
-    except FileNotFoundError:
-        return fallback_url
 
-earth_src = get_image_src(
-    'earth.png',
-    "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Earth_Western_Hemisphere_transparent_background.png/600px-Earth_Western_Hemisphere_transparent_background.png"
-)
+# Function to load local image
+def get_base64_of_bin_file(bin_file):
+  try:
+    with open(bin_file, "rb") as f:
+      data = f.read()
+    return base64.b64encode(data).decode()
+  except Exception:
+    return ""
 
-st.markdown(f"""
+
+earth_b64 = get_base64_of_bin_file("earth.png")
+if earth_b64:
+  earth_src = f"data:image/png;base64,{earth_b64}"
+else:
+  earth_src = "https://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Earth_Western_Hemisphere_transparent_background.png/600px-Earth_Western_Hemisphere_transparent_background.png"
+
+st.markdown(
+    f"""
     <style>
     /* 1. Space Background */
     .stApp {{
@@ -30,52 +34,45 @@ st.markdown(f"""
         overflow: hidden;
     }}
 
-    /* 2. Earth Container */
+    /* 2. The Earth Container (Coin Style 3D Rotation) */
     .earth-container {{
-        position: fixed;
-        top: 50%;
-        left: 55%;
+        position: absolute;
+        top: 45%;
+        left: 50%;
         transform: translate(-50%, -50%);
-        width: 550px;
-        height: 550px;
+        width: 500px;
+        height: 500px;
         z-index: 1;
-        animation: spin-earth 25s linear infinite;
-        pointer-events: none;
+        /* Yahan wahi coin wala 3D rotateY animation hai */
+        animation: spin-coin 25s linear infinite; 
+        perspective: 1000px;
     }}
 
     .earth-img {{
         width: 100%;
         height: 100%;
         border-radius: 50%;
-        box-shadow: 0 0 80px rgba(0, 150, 255, 0.7), inset -40px -40px 80px rgba(0,0,0,1);
-        filter: contrast(1.2) brightness(1.2);
+        box-shadow: 0 0 80px rgba(0, 150, 255, 0.7);
+        filter: contrast(1.2) brightness(1.1);
+        /* White background ko gayab karne ki trick */
+        mix-blend-mode: screen; 
     }}
 
-    /* 3. Glowing Rings (Orbit) */
+    /* 3. Glowing Rings */
     .ring {{
-        position: fixed;
-        top: 50%;
-        left: 55%;
+        position: absolute;
+        top: 45%;
+        left: 50%;
         border-radius: 50%;
         border: 2px solid rgba(56, 189, 248, 0.4);
         box-shadow: 0 0 40px rgba(56, 189, 248, 0.4);
         z-index: 2;
-        pointer-events: none;
+        transform: translate(-50%, -50%) rotate(70deg);
     }}
-    .ring:nth-of-type(2) {{
-        width: 700px;
-        height: 700px;
-        animation: spin-ring 12s linear infinite;
-        border-top: 3px solid #fff;
-    }}
-    .ring:nth-of-type(3) {{
-        width: 850px;
-        height: 850px;
-        border-color: rgba(0, 255, 255, 0.2);
-        animation: spin-ring 20s linear infinite reverse;
-    }}
+    .ring:nth-child(1) {{ width: 650px; height: 650px; animation: spin-ring 12s linear infinite; border-top: 3px solid #fff; }}
+    .ring:nth-child(2) {{ width: 800px; height: 800px; border-color: rgba(0, 255, 255, 0.2); animation: spin-ring 20s linear infinite reverse; }}
 
-    /* 4. 3D Text (WORLD NEWS Style) */
+    /* 4. 3D Text */
     .hero-text {{
         position: relative;
         z-index: 10;
@@ -85,12 +82,12 @@ st.markdown(f"""
     }}
 
     .title-glow {{
-        font-size: clamp(60px, 8vw, 120px);
+        font-size: 120px;
         font-weight: 900;
         color: #ffffff;
         text-transform: uppercase;
         letter-spacing: 5px;
-        text-shadow:
+        text-shadow: 
             2px 2px 0px #777,
             4px 4px 0px #555,
             6px 6px 0px #333,
@@ -103,7 +100,7 @@ st.markdown(f"""
     }}
 
     .subtitle-glow {{
-        font-size: clamp(16px, 2vw, 32px);
+        font-size: 32px;
         color: #ffffff;
         font-weight: 700;
         letter-spacing: 10px;
@@ -116,11 +113,12 @@ st.markdown(f"""
         display: inline-block;
     }}
 
-    @keyframes spin-earth {{
-        0% {{ transform: translate(-50%, -50%) rotate(0deg); }}
-        100% {{ transform: translate(-50%, -50%) rotate(360deg); }}
+    /* Animations: Coin Style RotateY */
+    @keyframes spin-coin {{
+        0% {{ transform: translate(-50%, -50%) rotateY(0deg); }}
+        100% {{ transform: translate(-50%, -50%) rotateY(360deg); }}
     }}
-
+    
     @keyframes spin-ring {{
         0% {{ transform: translate(-50%, -50%) rotate(70deg) rotateZ(0deg); }}
         100% {{ transform: translate(-50%, -50%) rotate(70deg) rotateZ(360deg); }}
@@ -129,11 +127,11 @@ st.markdown(f"""
     header {{visibility: hidden;}}
     </style>
 
-    <!-- EARTH & RINGS -->
+    <!-- 3D EARTH & RINGS -->
     <div class="earth-container">
         <img src="{earth_src}" class="earth-img" alt="Earth">
     </div>
-
+    
     <div class="ring"></div>
     <div class="ring"></div>
 
@@ -142,16 +140,22 @@ st.markdown(f"""
         <div class="title-glow">WORLD<br>NEWS</div>
         <div class="subtitle-glow">WELCOME TO VERIFLOW</div>
     </div>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 # --- SIDEBAR ---
 with st.sidebar:
-    st.markdown("<h1 style='text-align: center; color: #38bdf8; text-shadow: 0 0 10px #38bdf8;'>🌐 VeriFlow</h1>", unsafe_allow_html=True)
-    st.markdown("---")
-    st.subheader("🔑 API Settings")
-    gemini_key = st.text_input("Enter Gemini API Key:", type="password")
-    if gemini_key:
-        st.success("API Key Configured!")
-        st.session_state['gemini_key'] = gemini_key
-    st.markdown("---")
-    st.info("👈 Navigate through the modules above.")
+  st.markdown(
+      "<h1 style='text-align: center; color: #38bdf8; text-shadow: 0 0 10px"
+      " #38bdf8;'>🌐 VeriFlow</h1>",
+      unsafe_allow_html=True,
+  )
+  st.markdown("---")
+  st.subheader("🔑 API Settings")
+  gemini_key = st.text_input("Enter Gemini API Key:", type="password")
+  if gemini_key:
+    st.success("API Key Configured!")
+    st.session_state["gemini_key"] = gemini_key
+  st.markdown("---")
+  st.info("👈 Navigate through the modules above.")
