@@ -1,4 +1,3 @@
-import io
 import google.generativeai as genai
 from PIL import Image
 import streamlit as st
@@ -14,9 +13,8 @@ uploaded_file = st.file_uploader(
 )
 
 if uploaded_file is not None:
-  # Display image
   image = Image.open(uploaded_file)
-  st.image(image, caption="Uploaded Image", use_column_width=True)
+  st.image(image, caption="Uploaded Image", use_container_width=True)
 
   if st.button("🔍 Verify Image Authenticity", use_container_width=True):
     api_key = st.session_state.get("gemini_key", "")
@@ -24,16 +22,12 @@ if uploaded_file is not None:
     if not api_key:
       st.error("⚠️ Please enter your Gemini API Key in the left sidebar first!")
     else:
-      with st.spinner(
-          "AI Vision Model is analyzing the image for deepfakes or edits..."
-      ):
+      with st.spinner("AI Vision Model is analyzing the image..."):
         try:
-          # Configure Gemini
           genai.configure(api_key=api_key)
-          # Using Gemini Vision Model
-          model = genai.GenerativeModel("gemini-1.5-flash")
+          # Yahan bhi naya model use kiya hai
+          model = genai.GenerativeModel("gemini-2.0-flash")
 
-          # Prompt for the AI
           prompt = """
                     Analyze this image carefully. Is it a real photo, an AI-generated image (deepfake), or photoshopped? 
                     Look for signs like weird fingers, blurry text, unnatural lighting, or background inconsistencies.
@@ -42,9 +36,12 @@ if uploaded_file is not None:
                     REASON: [Explain in 2-3 lines what you found]
                     """
 
-          # Send image to AI
           response = model.generate_content([prompt, image])
-          result = response.text
+          result = (
+              response.text.strip()
+              if getattr(response, "text", None)
+              else "VERDICT: EDITED\nREASON: AI returned an empty response."
+          )
 
           st.markdown("### 🤖 AI Vision Report:")
           if "REAL" in result.upper() and "FAKE" not in result.upper():
