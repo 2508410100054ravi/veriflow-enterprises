@@ -14,6 +14,7 @@ uploaded_file = st.file_uploader(
 
 if uploaded_file is not None:
   image = Image.open(uploaded_file)
+  # use_column_width ki jagah use_container_width use kiya hai (Streamlit ke naye version ke liye)
   st.image(image, caption="Uploaded Image", use_container_width=True)
 
   if st.button("🔍 Verify Image Authenticity", use_container_width=True):
@@ -25,8 +26,9 @@ if uploaded_file is not None:
       with st.spinner("AI Vision Model is analyzing the image..."):
         try:
           genai.configure(api_key=api_key)
-          # Yahan bhi naya model use kiya hai
-          model = genai.GenerativeModel("gemini-2.0-flash")
+
+          # Using the latest stable model for vision
+          model = genai.GenerativeModel("gemini-1.5-flash-latest")
 
           prompt = """
                     Analyze this image carefully. Is it a real photo, an AI-generated image (deepfake), or photoshopped? 
@@ -37,11 +39,7 @@ if uploaded_file is not None:
                     """
 
           response = model.generate_content([prompt, image])
-          result = (
-              response.text.strip()
-              if getattr(response, "text", None)
-              else "VERDICT: EDITED\nREASON: AI returned an empty response."
-          )
+          result = response.text
 
           st.markdown("### 🤖 AI Vision Report:")
           if "REAL" in result.upper() and "FAKE" not in result.upper():
