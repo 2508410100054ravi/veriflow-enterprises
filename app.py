@@ -8,7 +8,6 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-# Function to load local image and return a valid image src
 def get_image_src(bin_file, fallback_url):
     try:
         with open(bin_file, 'rb') as f:
@@ -30,7 +29,7 @@ st.markdown(f"""
         overflow: hidden;
     }}
 
-    /* 2. The Earth Container */
+    /* 2. Earth Container */
     .earth-container {{
         position: fixed;
         top: 50%;
@@ -39,7 +38,7 @@ st.markdown(f"""
         width: 550px;
         height: 550px;
         z-index: 1;
-        animation: spin-round 40s linear infinite;
+        animation: spin-earth 25s linear infinite;
         pointer-events: none;
     }}
 
@@ -47,12 +46,11 @@ st.markdown(f"""
         width: 100%;
         height: 100%;
         border-radius: 50%;
-        box-shadow: 0 0 80px rgba(0, 150, 255, 0.6), inset -40px -40px 80px rgba(0,0,0,0.9);
-        mix-blend-mode: screen;
-        filter: contrast(1.2) brightness(1.1);
+        box-shadow: 0 0 80px rgba(0, 150, 255, 0.7), inset -40px -40px 80px rgba(0,0,0,1);
+        filter: contrast(1.2) brightness(1.2);
     }}
 
-    /* 3. Glowing Rings */
+    /* 3. Glowing Rings (Orbit) */
     .ring {{
         position: fixed;
         top: 50%;
@@ -117,7 +115,7 @@ st.markdown(f"""
         display: inline-block;
     }}
 
-    @keyframes spin-round {{
+    @keyframes spin-earth {{
         0% {{ transform: translate(-50%, -50%) rotate(0deg); }}
         100% {{ transform: translate(-50%, -50%) rotate(360deg); }}
     }}
@@ -130,7 +128,7 @@ st.markdown(f"""
     header {{visibility: hidden;}}
     </style>
 
-    <!-- 3D EARTH & RINGS -->
+    <!-- EARTH & RINGS -->
     <div class="earth-container">
         <img src="{earth_src}" class="earth-img" alt="Earth">
     </div>
