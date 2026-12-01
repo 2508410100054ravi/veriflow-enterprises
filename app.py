@@ -33,24 +33,40 @@ st.markdown(
         background: radial-gradient(circle at center, #050a15 0%, #000000 100%);
     }}
 
-    /* FORCE SIDEBAR TO SHOW AND BE VISIBLE */
+    /* 2. FORCE SIDEBAR TO BE WHITE AND VISIBLE */
     [data-testid="stSidebar"] {{
-        background-color: #0b1120 !important;
-        border-right: 1px solid #1e293b;
-        transform: translateX(0%) !important; /* Force open */
-        min-width: 250px !important;
+        background-color: #ffffff !important; /* White Background */
+        border-right: 2px solid #e2e8f0;
+        transform: translateX(0%) !important;
+        min-width: 280px !important;
     }}
     
-    /* Hide the collapse button so master can't close it */
+    /* Sidebar ke saare text ko Black/Dark color do */
+    [data-testid="stSidebar"] * {{
+        color: #0f172a !important;
+    }}
+
+    /* Sidebar ke andar ke links (pages) ko style karo */
+    [data-testid="stSidebarNav"] a {{
+        padding: 10px;
+        border-radius: 5px;
+        font-weight: 600;
+    }}
+    [data-testid="stSidebarNav"] a:hover {{
+        background-color: #f1f5f9;
+        color: #38bdf8 !important;
+    }}
+
+    /* Hide the collapse button */
     [data-testid="collapsedControl"] {{
         display: none;
     }}
 
-    /* 2. The Earth Container (Coin Style 3D Rotation) */
+    /* 3. The Earth Container (Coin Style 3D Rotation) */
     .earth-container {{
         position: fixed; 
         top: 45%;
-        left: 55%; /* Thoda right shift kiya taaki sidebar ki jagah bache */
+        left: 60%; /* Right shift kiya taaki sidebar ki jagah bache */
         transform: translate(-50%, -50%);
         width: 500px;
         height: 500px;
@@ -68,11 +84,11 @@ st.markdown(
         mix-blend-mode: screen; 
     }}
 
-    /* 3. Glowing Rings */
+    /* 4. Glowing Rings */
     .ring {{
         position: fixed;
         top: 45%;
-        left: 55%;
+        left: 60%;
         border-radius: 50%;
         border: 2px solid rgba(56, 189, 248, 0.4);
         box-shadow: 0 0 40px rgba(56, 189, 248, 0.4);
@@ -82,13 +98,13 @@ st.markdown(
     .ring:nth-child(1) {{ width: 650px; height: 650px; animation: spin-ring 12s linear infinite; border-top: 3px solid #fff; }}
     .ring:nth-child(2) {{ width: 800px; height: 800px; border-color: rgba(0, 255, 255, 0.2); animation: spin-ring 20s linear infinite reverse; }}
 
-    /* 4. 3D Text */
+    /* 5. 3D Text */
     .hero-text {{
         position: relative;
         z-index: 10;
         text-align: center;
         margin-top: 18vh;
-        margin-left: 10%; /* Text ko thoda right shift kiya */
+        margin-left: 15%; /* Right shift kiya */
         font-family: 'Impact', 'Arial Black', sans-serif;
     }}
 
