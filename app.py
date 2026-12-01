@@ -8,6 +8,7 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+# Image load karke valid src return karne ka function
 def get_image_src(bin_file, fallback_url):
     try:
         with open(bin_file, 'rb') as f:
