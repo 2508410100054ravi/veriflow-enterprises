@@ -1,45 +1,151 @@
+import difflib
+import re
+import urllib.parse
+from bs4 import BeautifulSoup
+import requests
 import streamlit as st
-from utils.ai_engine import verify_news_with_ai
-from utils.scraper import fetch_news
 
-st.title("🔍 AI Verification Engine")
-st.write(
-    "Paste any news claim below. Our system will fetch live news and use Gemini"
-    " AI to verify it."
+st.set_page_config(
+    page_title="Strict Real-Time News Verifier", page_icon="🔍", layout="centered"
 )
 
-user_claim = st.text_area("Paste News Claim Here:", height=120)
+st.title("🔍 Advanced Real-Time News Verifier (V2)")
+st.write(
+    "Koi bhi khabar daal kar dekhein. System ab headline aur claim ko strictly verify karega."
+)
 
-if st.button("🚀 Verify Now", use_container_width=True):
-    if not user_claim.strip():
-        st.warning("Please enter a claim to verify.")
+user_news = st.text_area("Khabar / News Text Yahan Paste Karen:", height=100)
+
+# Normal words jinko match karne se koi fayda nahi (Stopwords)
+STOPWORDS = {
+    "is",
+    "the",
+    "in",
+    "on",
+    "at",
+    "to",
+    "for",
+    "of",
+    "and",
+    "a",
+    "an",
+    "with",
+    "by",
+    "from",
+    "this",
+    "that",
+    "it",
+    "as",
+    "be",
+    "are",
+    "was",
+    "were",
+    "has",
+    "have",
+    "had",
+    "will",
+    "would",
+    "can",
+    "could",
+    "should",
+    "may",
+    "might",
+    "must",
+    "khabar",
+    "news",
+    "says",
+    "said",
+}
+
+
+def clean_text(text):
+    """Faltu symbols hata kar text ko saf karna"""
+    text = text.lower()
+    text = re.sub(r"[^a-zA-Z0-9\s]", "", text)
+    return text
+
+
+def get_important_words(text):
+    """Sirf matlab rakne wale shabd nikalna (Stopwords hatana)"""
+    words = clean_text(text).split()
+    return {w for w in words if w not in STOPWORDS and len(w) > 2}
+
+
+def search_google_news(query):
+    """Google News se feed fetch karna"""
+    encoded_query = urllib.parse.quote(query)
+    url = f"https://news.google.com/rss/search?q={encoded_query}&hl=en-IN&gl=IN&ceid=IN:en"
+    headers = {"User-Agent": "Mozilla/5.0"}
+    try:
+        response = requests.get(url, headers=headers, timeout=5)
+        if response.status_code == 200:
+            soup = BeautifulSoup(response.content, features="xml")
+            items = soup.find_all("item")
+            results = []
+            for item in items[:5]:
+                results.append({
+                    "title": item.title.text,
+                    "link": item.link.text,
+                    "pubDate": item.pubDate.text,
+                    "source": item.source.text if item.source else "Trusted Web Source",
+                })
+            return results
+    except Exception as e:
+        st.error(f"Network Error: {e}")
+    return []
+
+
+if st.button("Verify News Strictly 🚀"):
+    if not user_news.strip():
+        st.warning("Kripya pehle koi khabar type ya paste karein!")
     else:
-        with st.spinner("Fetching live news and calling Gemini AI..."):
-            # 1. Fetch live news from Google RSS
-            live_news = fetch_news(user_claim, 5)
-            titles = [n["title"] for n in live_news]
+        with st.spinner("Live Internet Par Deep Matching Ki Ja Rahi Hai..."):
+            input_words = get_important_words(user_news)
 
-            # 2. Get API key from session
-            api_key = st.session_state.get("gemini_key", "")
-
-            if not api_key:
-                st.error(
-                    "⚠️ Please enter your Gemini API Key in the left sidebar"
-                    " first!"
-                )
+            if len(input_words) == 0:
+                st.warning("Kripya kuch valid shabd daalein.")
             else:
-                # 3. Ask Gemini AI
-                ai_response = verify_news_with_ai(user_claim, titles, api_key)
+                # Step 1: Direct Google Search (First 10 important words as query)
+                query = " ".join(list(input_words)[:10])
+                articles = search_google_news(query)
 
-                st.markdown("### 🤖 AI Verdict:")
-                if "VERDICT: REAL" in ai_response:
-                    st.success(ai_response)
-                else:
-                    st.error(ai_response)
+                # Step 2: Strict Matching Check
+                matched_articles = []
+                if articles:
+                    for art in articles:
+                        title_words = get_important_words(art["title"])
+                        common_words = input_words.intersection(title_words)
+                        match_percentage = len(common_words) / max(len(input_words), 1)
+                        seq_similarity = difflib.SequenceMatcher(
+                            None, user_news.lower(), art["title"].lower()
+                        ).ratio()
 
-                st.markdown("### 📰 Live Sources Checked:")
-                if live_news:
-                    for n in live_news:
-                        st.markdown(f"- [{n['title']}]({n['link']})")
+                        if match_percentage >= 0.30 or seq_similarity >= 0.45:
+                            matched_articles.append(art)
+
+                # Step 3: Final Output Decision
+                if matched_articles:
+                    st.success(
+                        "✅ VERIFIED REAL NEWS: Yeh khabar Direct Matches Ke Saath Live"
+                        " Internet Par Mili!"
+                    )
+                    st.balloons()
+
+                    st.markdown("### 🔗 Matching Verified Sources & Headlines:")
+                    for idx, art in enumerate(matched_articles, 1):
+                        st.write(f"**{idx}. [{art['title']}]({art['link']})**")
+                        st.caption(
+                            f"Source: {art['source']} | Date: {art['pubDate']}"
+                        )
+                        st.markdown("---")
                 else:
-                    st.info("No live news found for this query.")
+                    st.error("🚨 FAKE / UNVERIFIED NEWS WARNING!")
+                    st.write(
+                        "**Result:** Is specific claim/khabar se milta-julta koi verified"
+                        " article live internet par nahi mila."
+                    )
+                    st.warning(
+                        "⚠️ Internet par is topic se jude baaki articles toh hain, lekin"
+                        " aapka **exact claim** kisi trusted news source me nahi hai."
+                        " Isliye isko fake ya unverified mana gaya hai."
+                    )
