@@ -31,19 +31,30 @@ st.markdown(
     /* 1. Space Background */
     .stApp {{
         background: radial-gradient(circle at center, #050a15 0%, #000000 100%);
-        overflow: hidden;
+    }}
+
+    /* FORCE SIDEBAR TO SHOW AND BE VISIBLE */
+    [data-testid="stSidebar"] {{
+        background-color: #0b1120 !important;
+        border-right: 1px solid #1e293b;
+        transform: translateX(0%) !important; /* Force open */
+        min-width: 250px !important;
+    }}
+    
+    /* Hide the collapse button so master can't close it */
+    [data-testid="collapsedControl"] {{
+        display: none;
     }}
 
     /* 2. The Earth Container (Coin Style 3D Rotation) */
     .earth-container {{
-        position: absolute;
+        position: fixed; 
         top: 45%;
-        left: 50%;
+        left: 55%; /* Thoda right shift kiya taaki sidebar ki jagah bache */
         transform: translate(-50%, -50%);
         width: 500px;
         height: 500px;
         z-index: 1;
-        /* Yahan wahi coin wala 3D rotateY animation hai */
         animation: spin-coin 25s linear infinite; 
         perspective: 1000px;
     }}
@@ -54,15 +65,14 @@ st.markdown(
         border-radius: 50%;
         box-shadow: 0 0 80px rgba(0, 150, 255, 0.7);
         filter: contrast(1.2) brightness(1.1);
-        /* White background ko gayab karne ki trick */
         mix-blend-mode: screen; 
     }}
 
     /* 3. Glowing Rings */
     .ring {{
-        position: absolute;
+        position: fixed;
         top: 45%;
-        left: 50%;
+        left: 55%;
         border-radius: 50%;
         border: 2px solid rgba(56, 189, 248, 0.4);
         box-shadow: 0 0 40px rgba(56, 189, 248, 0.4);
@@ -78,6 +88,7 @@ st.markdown(
         z-index: 10;
         text-align: center;
         margin-top: 18vh;
+        margin-left: 10%; /* Text ko thoda right shift kiya */
         font-family: 'Impact', 'Arial Black', sans-serif;
     }}
 
@@ -113,7 +124,6 @@ st.markdown(
         display: inline-block;
     }}
 
-    /* Animations: Coin Style RotateY */
     @keyframes spin-coin {{
         0% {{ transform: translate(-50%, -50%) rotateY(0deg); }}
         100% {{ transform: translate(-50%, -50%) rotateY(360deg); }}
@@ -123,8 +133,6 @@ st.markdown(
         0% {{ transform: translate(-50%, -50%) rotate(70deg) rotateZ(0deg); }}
         100% {{ transform: translate(-50%, -50%) rotate(70deg) rotateZ(360deg); }}
     }}
-
-    header {{visibility: hidden;}}
     </style>
 
     <!-- 3D EARTH & RINGS -->
@@ -147,8 +155,7 @@ st.markdown(
 # --- SIDEBAR ---
 with st.sidebar:
   st.markdown(
-      "<h1 style='text-align: center; color: #38bdf8; text-shadow: 0 0 10px"
-      " #38bdf8;'>🌐 VeriFlow</h1>",
+      "<h1 style='text-align: center; color: #38bdf8;'>🌐 VeriFlow</h1>",
       unsafe_allow_html=True,
   )
   st.markdown("---")
@@ -158,4 +165,4 @@ with st.sidebar:
     st.success("API Key Configured!")
     st.session_state["gemini_key"] = gemini_key
   st.markdown("---")
-  st.info("👈 Navigate through the modules above.")
+  st.info("👈 Select a module from the pages above.")
