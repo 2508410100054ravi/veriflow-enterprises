@@ -4,3 +4,4 @@ beautifulsoup4
 plotly
 pandas
 google-generativeai
+lxml
